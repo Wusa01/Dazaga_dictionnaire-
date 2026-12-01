@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+{% for n in notes %}
+  <div class="tag">{{ n.title }}</div>
+  <div class="card pre">{{ n.text }}</div>
+{% else %}
+  <div class="empty">لا توجد ملاحظات بعد.</div>
+{% endfor %}
+{% endblock %}

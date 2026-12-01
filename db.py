@@ -1,0 +1,157 @@
+import json
+import shutil
+import sqlite3
+import unicodedata
+from datetime import datetime
+from pathlib import Path
+
+BASE = Path(__file__).parent
+DB_PATH = BASE / "data" / "dhorga.db"
+BACKUPS = BASE / "data" / "backups"
+KEEP = 30
+
+
+def get_conn():
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    return conn
+
+
+def init_db():
+    with get_conn() as c:
+        c.executescript((BASE / "schema.sql").read_text(encoding="utf-8"))
+
+
+def backup():
+    if not DB_PATH.exists():
+        return None
+    BACKUPS.mkdir(parents=True, exist_ok=True)
+    dest = BACKUPS / datetime.now().strftime("dhorga-%Y%m%d-%H%M%S.db")
+    shutil.copy2(DB_PATH, dest)
+    for old in sorted(BACKUPS.glob("dhorga-*.db"))[:-KEEP]:
+        old.unlink()
+    return dest
+
+
+def import_parsed(parsed):
+    """يضيف الكلمات الجديدة ويكمّل الخانات الفارغة فقط، ولا يمسح شيئًا."""
+    backup()
+    added = updated = skipped = 0
+    with get_conn() as c:
+        for w in parsed["words"]:
+            cands = c.execute(
+                "SELECT * FROM words WHERE word=? AND arabic=? ORDER BY id",
+                (w["word"], w["arabic"])).fetchall()
+            row = next((r for r in cands
+                        if not (r["french"] and w["french"] and r["french"] != w["french"])),
+                       None)
+            if row is None:
+                c.execute(
+                    "INSERT INTO words(word,arabic,french,example,category) VALUES(?,?,?,?,?)",
+                    (w["word"], w["arabic"], w["french"], w["example"], w["category"]))
+                added += 1
+                continue
+            fill = {k: w[k] for k in ("french", "example", "category")
+                    if not row[k] and w[k]}
+            if fill:
+                sets = ", ".join(f"{k}=?" for k in fill)
+                c.execute(f"UPDATE words SET {sets} WHERE id=?", (*fill.values(), row["id"]))
+                updated += 1
+            else:
+                skipped += 1
+        for n in parsed["notes"]:
+            c.execute(
+                "INSERT INTO notes(title,text) VALUES(?,?) "
+                "ON CONFLICT(title) DO UPDATE SET text=excluded.text",
+                (n["title"], n["text"]))
+    return {"added": added, "updated": updated, "skipped": skipped,
+            "notes": len(parsed["notes"])}
+
+
+def fold(s):
+    """توحيد النص للبحث: يتجاهل حالة الأحرف والتشكيل (Œil = oeil)."""
+    s = (s or "").casefold().replace("œ", "oe").replace("æ", "ae")
+    s = unicodedata.normalize("NFD", s)
+    return "".join(ch for ch in s if not unicodedata.combining(ch))
+
+
+def categories():
+    with get_conn() as c:
+        rows = c.execute(
+            "SELECT category, COUNT(*) n FROM words GROUP BY category ORDER BY MIN(id)"
+        ).fetchall()
+    return [(r["category"] or "بدون تصنيف", r["category"], r["n"]) for r in rows]
+
+
+def search_words(q="", cat=None):
+    sql, args = "SELECT * FROM words", []
+    if cat is not None:
+        sql += " WHERE category=?"
+        args.append(cat)
+    sql += " ORDER BY category, word COLLATE NOCASE"
+    with get_conn() as c:
+        rows = c.execute(sql, args).fetchall()
+    q = fold(q.strip())
+    if q:
+        rows = [r for r in rows
+                if q in fold(" ".join((r["word"], r["arabic"], r["french"], r["example"])))]
+    return rows
+
+
+def get_word(wid):
+    with get_conn() as c:
+        return c.execute("SELECT * FROM words WHERE id=?", (wid,)).fetchone()
+
+
+def save_word(wid, d):
+    vals = (d["word"], d["arabic"], d["french"], d["example"], d["category"])
+    with get_conn() as c:
+        if wid is None:
+            return c.execute(
+                "INSERT INTO words(word,arabic,french,example,category) VALUES(?,?,?,?,?)",
+                vals).lastrowid
+        c.execute("UPDATE words SET word=?,arabic=?,french=?,example=?,category=? WHERE id=?",
+                  (*vals, wid))
+        return wid
+
+
+def delete_word(wid):
+    backup()
+    with get_conn() as c:
+        c.execute("DELETE FROM words WHERE id=?", (wid,))
+
+
+def all_notes():
+    with get_conn() as c:
+        return c.execute("SELECT * FROM notes ORDER BY id").fetchall()
+
+
+def export_markdown():
+    cell = lambda s: (s or "").replace("|", "/").replace("\n", " ")
+    out = ["# قاموس لغة الذرقا", ""]
+    with get_conn() as c:
+        words = c.execute("SELECT * FROM words ORDER BY MIN(id) OVER (PARTITION BY category), id").fetchall()
+    cats = list(dict.fromkeys(w["category"] for w in words))
+    for i, cat in enumerate(cats, 1):
+        out += [f"## {i}. {cat or 'بدون تصنيف'}",
+                "| الذرقا | العربية | Français | مثال |", "|---|---|---|---|"]
+        out += [f"| {cell(w['word'])} | {cell(w['arabic'])} | {cell(w['french'])} | {cell(w['example'])} |"
+                for w in words if w["category"] == cat]
+        out.append("")
+    for n in all_notes():
+        out += [f"## {n['title']}", n["text"], ""]
+    return "\n".join(out)
+
+
+def export_json():
+    with get_conn() as c:
+        data = {
+            "words": [dict(r) for r in c.execute("SELECT * FROM words ORDER BY id")],
+            "notes": [dict(r) for r in c.execute("SELECT * FROM notes ORDER BY id")],
+        }
+    return json.dumps(data, ensure_ascii=False, indent=1)
+
+
+if __name__ == "__main__":
+    init_db()
+    print("تم إنشاء القاعدة:", DB_PATH)

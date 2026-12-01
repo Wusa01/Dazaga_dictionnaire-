@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<form method="get" class="bar">
+  <input type="search" name="q" value="{{ q }}" placeholder="ابحث بالذرقا أو العربية أو الفرنسية…">
+  <select name="cat" onchange="this.form.submit()">
+    <option value="">كل التصنيفات</option>
+    {% for label, value, n in cats %}
+      <option value="{{ value }}" {{ 'selected' if cat is not none and cat == value }}>{{ label }} ({{ n }})</option>
+    {% endfor %}
+  </select>
+  <button>بحث</button>
+</form>
+
+<p class="muted">{{ words|length }} كلمة</p>
+
+{% for w in words %}
+  <div class="card">
+    <div class="word">{{ w.word }}</div>
+    <div class="row"><span>العربية</span><b>{{ w.arabic or '—' }}</b></div>
+    <div class="row"><span>Français</span><b class="ltr">{{ w.french or '—' }}</b></div>
+    <div class="row"><span>مثال</span><i class="ltr">{{ w.example or '—' }}</i></div>
+    <div class="acts">
+      {% if w.category %}<span class="tag">{{ w.category }}</span>{% endif %}
+      <a class="btn" href="{{ url_for('edit', wid=w.id) }}">تعديل</a>
+      <a class="btn" href="{{ url_for('edit', word=w.word) }}">+ معنى</a>
+      <form method="post" action="{{ url_for('delete', wid=w.id) }}"
+            onsubmit="return confirm('حذف هذه الكلمة؟')">
+        <button class="btn red">حذف</button>
+      </form>
+    </div>
+  </div>
+{% else %}
+  <div class="empty">لا توجد نتائج.</div>
+{% endfor %}
+{% endblock %}

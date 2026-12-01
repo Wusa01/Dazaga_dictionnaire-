@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}قاموس الذرقا{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="wrap">
+    <h1>📖 قاموس الذرقا</h1>
+    <nav>
+      <a href="{{ url_for('index') }}">القاموس</a>
+      <a href="{{ url_for('import_page') }}">لصق</a>
+      <a href="{{ url_for('edit') }}">+ كلمة</a>
+      <a href="{{ url_for('notes') }}">ملاحظات</a>
+      <a href="{{ url_for('export_md') }}">تصدير md</a>
+      <a href="{{ url_for('export_json') }}">نسخة JSON</a>
+    </nav>
+    {% for m in get_flashed_messages() %}<div class="msg">{{ m }}</div>{% endfor %}
+    {% block content %}{% endblock %}
+  </div>
+</body>
+</html>

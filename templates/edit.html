@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<form method="post" class="form">
+  <label>الكلمة (الذرقا)
+    <input name="word" value="{{ w.word or '' }}" class="ltr" required></label>
+  <label>العربية
+    <input name="arabic" value="{{ w.arabic or '' }}"></label>
+  <label>Français
+    <input name="french" value="{{ w.french or '' }}" class="ltr"></label>
+  <label>مثال بجملة
+    <textarea name="example" rows="3" class="ltr">{{ w.example or '' }}</textarea></label>
+  <label>التصنيف
+    <input name="category" value="{{ w.category or '' }}" list="cl"></label>
+  <datalist id="cl">
+    {% for label, value, n in cats if value %}<option value="{{ value }}">{% endfor %}
+  </datalist>
+  <button class="main">حفظ</button>
+  <a class="btn" href="{{ url_for('index') }}">إلغاء</a>
+</form>
+{% endblock %}

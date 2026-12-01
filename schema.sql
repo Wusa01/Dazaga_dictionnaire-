@@ -1,0 +1,17 @@
+CREATE TABLE IF NOT EXISTS words (
+  id         INTEGER PRIMARY KEY,
+  word       TEXT NOT NULL,
+  arabic     TEXT NOT NULL DEFAULT '',
+  french     TEXT NOT NULL DEFAULT '',
+  example    TEXT NOT NULL DEFAULT '',
+  category   TEXT NOT NULL DEFAULT '',
+  created_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS notes (
+  id    INTEGER PRIMARY KEY,
+  title TEXT NOT NULL UNIQUE,
+  text  TEXT NOT NULL DEFAULT ''
+);
+
+CREATE INDEX IF NOT EXISTS idx_words_word ON words(word);

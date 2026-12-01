@@ -1,0 +1,29 @@
+:root{--bg:#faf8f4;--card:#fff;--tx:#1f1d1a;--mu:#7a746b;--ac:#9a4d1e;--bd:#e4ddd2}
+@media (prefers-color-scheme:dark){:root{--bg:#1a1816;--card:#25221f;--tx:#f0ebe3;--mu:#a39b8f;--ac:#e0895a;--bd:#3a3631}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 system-ui,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0 12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.bar input,.bar select{flex:1;min-width:140px;padding:9px 12px;font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:10px}
+.bar button{padding:9px 16px;font:inherit;color:#fff;background:var(--ac);border:0;border-radius:10px}
+.muted{color:var(--mu);font-size:14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.word{font-size:21px;font-weight:600;color:var(--ac);direction:ltr;text-align:left}
+.row{display:flex;gap:10px;border-top:1px dashed var(--bd);margin-top:6px;padding-top:6px}
+.row span{flex:0 0 64px;font-size:12px;color:var(--mu)}
+.ltr{direction:ltr;text-align:left}
+.tag{margin-top:8px;font-size:12px;color:var(--mu)}
+.empty{text-align:center;color:var(--mu);padding:30px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+nav a,.btn{padding:7px 13px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);text-decoration:none;font:inherit;font-size:14px;cursor:pointer}
+.msg{background:var(--bd);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+.acts{display:flex;gap:6px;align-items:center;margin-top:10px}
+.acts .tag{margin:0 0 0 auto;flex:1}
+.acts form{margin:0}
+.red{color:#b3261e}
+textarea.md{width:100%;min-height:260px;padding:12px;direction:ltr;text-align:left;font:14px ui-monospace,monospace;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:10px}
+.main{display:block;margin:10px 0;padding:10px 20px;font:inherit;color:#fff;background:var(--ac);border:0;border-radius:10px}
+.form label{display:block;margin-bottom:10px;font-size:14px;color:var(--mu)}
+.form input,.form textarea{display:block;width:100%;margin-top:4px;padding:9px 12px;font:16px system-ui;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:10px}
+.pre{white-space:pre-wrap}
