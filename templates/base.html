@@ -11,9 +11,11 @@
     <h1>📖 قاموس الدزقا</h1>
     <nav>
       <a href="{{ url_for('index') }}">القاموس</a>
+      <a href="{{ url_for('read') }}">قراءة</a>
       <a href="{{ url_for('import_page') }}">لصق</a>
       <a href="{{ url_for('edit') }}">+ كلمة</a>
       <a href="{{ url_for('notes') }}">ملاحظات</a>
+      <a href="{{ url_for('export_html') }}">تصدير HTML</a>
       <a href="{{ url_for('export_md') }}">تصدير md</a>
       <a href="{{ url_for('export_json') }}">نسخة JSON</a>
     </nav>

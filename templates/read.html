@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>قاموس الدزقا</title>
+<style>
+:root{--bg:#faf8f4;--card:#fff;--tx:#1f1d1a;--mu:#7a746b;--ac:#9a4d1e;--bd:#e4ddd2;--hd:#f3e6da}
+@media (prefers-color-scheme:dark){:root{--bg:#1a1816;--card:#25221f;--tx:#f0ebe3;--mu:#a39b8f;--ac:#e0895a;--bd:#3a3631;--hd:#3a2c22}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.7 system-ui,"Segoe UI",Tahoma,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:24px;margin:6px 0}
+.sub{color:var(--mu);font-size:14px;margin-bottom:12px}
+.back{display:inline-block;margin-bottom:8px;color:var(--ac);text-decoration:none;font-size:14px}
+#q{width:100%;padding:10px 14px;font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:12px;margin-bottom:10px}
+.toc{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.toc a{padding:4px 12px;font-size:14px;color:var(--ac);background:var(--hd);border-radius:20px;text-decoration:none}
+section{margin-top:22px}
+h2{font-size:18px;color:var(--ac);margin:0 0 8px;padding-bottom:4px;border-bottom:2px solid var(--ac)}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--bd);border-radius:12px;overflow:hidden}
+th{background:var(--hd);color:var(--ac);font-size:13px;text-align:start;padding:8px 10px}
+td{padding:9px 10px;border-top:1px solid var(--bd);vertical-align:top}
+tr:nth-child(even) td{background:rgba(127,127,127,.06)}
+.w{direction:ltr;text-align:left;font-weight:700;font-size:18px;width:34%}
+.ex{display:block;font-weight:400;font-size:14px;font-style:italic;color:var(--mu)}
+.ar{font-size:18px}
+.fr{direction:ltr;text-align:left}
+.note{white-space:pre-wrap;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;font-size:16px}
+.none{color:var(--mu)}
+.hide{display:none}
+@media print{ #q,.toc,.back{display:none}body{background:#fff;color:#000}}
+</style>
+</head>
+<body>
+<div class="wrap">
+{% if not standalone %}<a class="back" href="{{ url_for('index') }}">← العودة إلى البرنامج</a>{% endif %}
+<h1>📖 قاموس الدزقا</h1>
+<div class="sub">{{ total }} كلمة{% if standalone %} · {{ today }}{% endif %}</div>
+<input id="q" type="search" placeholder="ابحث…">
+<div class="toc">
+{% for g in groups %}<a href="#c{{ loop.index }}">{{ g.title }} ({{ g.rows|length }})</a>{% endfor %}
+{% if notes %}<a href="#notes">ملاحظات</a>{% endif %}
+</div>
+
+{% for g in groups %}
+<section id="c{{ loop.index }}">
+<h2>{{ g.title }}</h2>
+<table>
+<tr><th>الدزقا</th><th>العربية</th><th>Français</th></tr>
+{% for w in g.rows %}
+<tr class="r">
+<td class="w">{{ w.word }}{% if w.example %}<span class="ex">{{ w.example }}</span>{% endif %}</td>
+<td class="ar">{{ w.arabic or '—' }}</td>
+<td class="fr">{{ w.french or '—' }}</td>
+</tr>
+{% endfor %}
+</table>
+</section>
+{% else %}
+<p class="none">القاموس فارغ.</p>
+{% endfor %}
+
+{% if notes %}
+<section id="notes">
+<h2>ملاحظات</h2>
+{% for n in notes %}<h3>{{ n.title }}</h3><div class="note">{{ n.text }}</div>{% endfor %}
+</section>
+{% endif %}
+</div>
+<script>
+document.getElementById('q').oninput=function(){
+ var q=this.value.trim().toLowerCase();
+ document.querySelectorAll('section').forEach(function(s){
+  var any=false;
+  s.querySelectorAll('tr.r').forEach(function(r){
+   var m=!q||r.textContent.toLowerCase().indexOf(q)>-1;
+   r.classList.toggle('hide',!m);if(m)any=true});
+  if(s.querySelector('tr.r'))s.classList.toggle('hide',!any)})};
+</script>
+</body>
+</html>

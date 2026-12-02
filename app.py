@@ -90,5 +90,31 @@ def export_json():
     return _download(db.export_json(), "dhorga.json", "application/json")
 
 
+def _groups():
+    with db.get_conn() as c:
+        rows = c.execute("SELECT * FROM words ORDER BY id").fetchall()
+    g = {}
+    for r in rows:
+        g.setdefault(r["category"], []).append(r)
+    return [{"title": k or "بدون تصنيف", "rows": v} for k, v in g.items()], len(rows)
+
+
+@app.route("/read")
+def read():
+    groups, total = _groups()
+    return render_template("read.html", groups=groups, total=total,
+                           notes=db.all_notes(), standalone=False)
+
+
+@app.route("/export.html")
+def export_html():
+    from datetime import date
+    groups, total = _groups()
+    html = render_template("read.html", groups=groups, total=total,
+                           notes=db.all_notes(), standalone=True,
+                           today=date.today().isoformat())
+    return _download(html, "dazaga.html", "text/html")
+
+
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=5000, debug=False)
