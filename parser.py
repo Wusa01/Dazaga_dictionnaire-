@@ -4,7 +4,7 @@ import unicodedata
 AR = re.compile(r"عرب|arab", re.I)
 FR = re.compile(r"فرنس|fran|fren", re.I)
 EX = re.compile(r"مثال|exem|exam", re.I)
-WD = re.compile(r"ذرقا|دازقا|ذزقا|dhorga|dazaga|word|كلمة", re.I)
+WD = re.compile(r"ذرقا|دزقا|دازقا|ذزقا|dhorga|dazaga|word|كلمة", re.I)
 SEP = re.compile(r"^:?-{2,}:?$")
 
 

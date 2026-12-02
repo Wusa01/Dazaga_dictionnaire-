@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block content %}
 <form method="get" class="bar">
-  <input type="search" name="q" value="{{ q }}" placeholder="ابحث بالذرقا أو العربية أو الفرنسية…">
+  <input type="search" name="q" value="{{ q }}" placeholder="ابحث بالدزقا أو العربية أو الفرنسية…">
   <select name="cat" onchange="this.form.submit()">
     <option value="">كل التصنيفات</option>
     {% for label, value, n in cats %}

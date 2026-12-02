@@ -129,13 +129,13 @@ def all_notes():
 
 def export_markdown():
     cell = lambda s: (s or "").replace("|", "/").replace("\n", " ")
-    out = ["# قاموس لغة الذرقا", ""]
+    out = ["# قاموس لغة الدزقا", ""]
     with get_conn() as c:
         words = c.execute("SELECT * FROM words ORDER BY id").fetchall()
     cats = list(dict.fromkeys(w["category"] for w in words))
     for i, cat in enumerate(cats, 1):
         out += [f"## {i}. {cat or 'بدون تصنيف'}",
-                "| الذرقا | العربية | Français | مثال |", "|---|---|---|---|"]
+                "| الدزقا | العربية | Français | مثال |", "|---|---|---|---|"]
         out += [f"| {cell(w['word'])} | {cell(w['arabic'])} | {cell(w['french'])} | {cell(w['example'])} |"
                 for w in words if w["category"] == cat]
         out.append("")
