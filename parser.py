@@ -50,6 +50,8 @@ def parse(text):
             in_table, header_map = False, None
             if len(h.group(1)) > 1:
                 cat = norm(re.sub(r"^\d+[.\-)]\s*", "", h.group(2)))
+                if cat == "بدون تصنيف":
+                    cat = ""
             continue
 
         if line.startswith("|"):

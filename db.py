@@ -12,6 +12,7 @@ KEEP = 30
 
 
 def get_conn():
+    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     return conn
@@ -130,7 +131,7 @@ def export_markdown():
     cell = lambda s: (s or "").replace("|", "/").replace("\n", " ")
     out = ["# قاموس لغة الذرقا", ""]
     with get_conn() as c:
-        words = c.execute("SELECT * FROM words ORDER BY MIN(id) OVER (PARTITION BY category), id").fetchall()
+        words = c.execute("SELECT * FROM words ORDER BY id").fetchall()
     cats = list(dict.fromkeys(w["category"] for w in words))
     for i, cat in enumerate(cats, 1):
         out += [f"## {i}. {cat or 'بدون تصنيف'}",
@@ -150,6 +151,32 @@ def export_json():
             "notes": [dict(r) for r in c.execute("SELECT * FROM notes ORDER BY id")],
         }
     return json.dumps(data, ensure_ascii=False, indent=1)
+
+
+DICT_FILE = BASE / "dictionary" / "dazaga.md"
+
+
+def write_dictionary():
+    """يكتب نسخة نصية من القاموس ليُرفعها git."""
+    DICT_FILE.parent.mkdir(parents=True, exist_ok=True)
+    DICT_FILE.write_text(export_markdown(), encoding="utf-8")
+
+
+def load_dictionary_if_empty():
+    """عند أول تشغيل بعد clone: يحمّل القاموس من الملف إن كانت القاعدة فارغة."""
+    import parser
+    if not DICT_FILE.exists():
+        return 0
+    parsed = parser.parse(DICT_FILE.read_text(encoding="utf-8"))
+    with get_conn() as c:
+        if c.execute("SELECT COUNT(*) FROM words").fetchone()[0]:
+            return 0
+        for w in parsed["words"]:
+            c.execute("INSERT INTO words(word,arabic,french,example,category) VALUES(?,?,?,?,?)",
+                      (w["word"], w["arabic"], w["french"], w["example"], w["category"]))
+        for n in parsed["notes"]:
+            c.execute("INSERT OR REPLACE INTO notes(title,text) VALUES(?,?)", (n["title"], n["text"]))
+    return len(parsed["words"])
 
 
 if __name__ == "__main__":

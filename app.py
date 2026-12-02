@@ -8,6 +8,7 @@ import parser as p
 app = Flask(__name__)
 app.secret_key = "dhorga-local"
 db.init_db()
+db.load_dictionary_if_empty()
 
 
 def clean(s):
@@ -31,6 +32,7 @@ def import_page():
             flash("لم أجد جدول كلمات في النص. تأكد أن الجدول فيه عمودا «الذرقا» و«العربية».")
             return redirect(url_for("import_page"))
         r = db.import_parsed(parsed)
+        db.write_dictionary()
         flash(f"✅ أُضيفت {r['added']} كلمة، وكُمّلت {r['updated']}، "
               f"وتُجوهلت {r['skipped']} (موجودة)، وحُفظت {r['notes']} ملاحظة.")
         return redirect(url_for("index"))
@@ -51,6 +53,7 @@ def edit(wid=None):
             return render_template("edit.html", w=d, wid=wid, cats=db.categories())
         try:
             db.save_word(wid, d)
+            db.write_dictionary()
         except sqlite3.IntegrityError:
             flash("هذه الكلمة موجودة بنفس المعنى العربي.")
             return render_template("edit.html", w=d, wid=wid, cats=db.categories())
@@ -62,6 +65,7 @@ def edit(wid=None):
 @app.route("/word/<int:wid>/delete", methods=["POST"])
 def delete(wid):
     db.delete_word(wid)
+    db.write_dictionary()
     flash("🗑️ حُذفت الكلمة (توجد نسخة احتياطية قبل الحذف).")
     return redirect(url_for("index"))
 
