@@ -72,6 +72,16 @@
 | foforta | الورقة (ورقة الشجر) | Feuille |  |
 | eiy | الحجر | Pierre |  |
 | gigir | الرمل | Sable |  |
+| kiri | الكلب | Chien |  |
+| botou | القط | Chat |  |
+| aski | الحصان | Cheval |  |
+| agur | الحمار | Âne |  |
+| four | البقرة | Vache |  |
+| goni | الجمل | Chameau |  |
+| orko | الماعز | Chèvre |  |
+| hadine | الخروف | Mouton |  |
+| tchore | الطائر | Oiseau |  |
+| bosou | السمكة | Poisson |  |
 
 ## الحروف الخاصة – Lettres spéciales
 ɲ  ←→  NGA  ←→  الرمز المعتمد للصوت الأول
