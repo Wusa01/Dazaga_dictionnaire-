@@ -2,3 +2,5 @@ __pycache__/
 *.pyc
 data/backups/
 imports/
+data/dhorga.db
+data/dhorga.db-*
