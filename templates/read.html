@@ -28,6 +28,7 @@ tr:nth-child(even) td{background:rgba(127,127,127,.06)}
 .fr{direction:ltr;text-align:left}
 .note{white-space:pre-wrap;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;font-size:16px}
 .none{color:var(--mu)}
+.pic{display:block;max-width:100%;max-height:160px;border-radius:10px;margin:6px 0;object-fit:cover}
 .hide{display:none}
 @media print{ #q,.toc,.back{display:none}body{background:#fff;color:#000}}
 </style>
@@ -50,7 +51,7 @@ tr:nth-child(even) td{background:rgba(127,127,127,.06)}
 <tr><th>الدزقا</th><th>العربية</th><th>Français</th></tr>
 {% for w in g.rows %}
 <tr class="r">
-<td class="w">{{ w.word }}{% if w.example %}<span class="ex">{{ w.example }}</span>{% endif %}</td>
+<td class="w">{{ w.word }}{% if w.image %}<img class="pic" src="{{ img_src(w.image, standalone) }}" alt="" loading="lazy" onerror="this.style.display='none'">{% endif %}{% if w.example %}<span class="ex">{{ w.example }}</span>{% endif %}</td>
 <td class="ar">{{ w.arabic or '—' }}</td>
 <td class="fr">{{ w.french or '—' }}</td>
 </tr>

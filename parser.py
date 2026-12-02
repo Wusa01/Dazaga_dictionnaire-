@@ -5,11 +5,18 @@ AR = re.compile(r"عرب|arab", re.I)
 FR = re.compile(r"فرنس|fran|fren", re.I)
 EX = re.compile(r"مثال|exem|exam", re.I)
 WD = re.compile(r"ذرقا|دزقا|دازقا|ذزقا|dhorga|dazaga|word|كلمة", re.I)
+IM = re.compile(r"صور|image|img|photo", re.I)
 SEP = re.compile(r"^:?-{2,}:?$")
 
 
 def norm(s):
     return unicodedata.normalize("NFC", s).strip()
+
+
+def img_name(s):
+    m = re.search(r"\(([^)]*)\)", s)
+    s = m.group(1) if m else s
+    return s.strip().split("/")[-1]
 
 
 def split_row(line):
@@ -30,6 +37,8 @@ def map_header(cells):
             m["french"] = i
         elif EX.search(t):
             m["example"] = i
+        elif IM.search(t):
+            m["image"] = i
         elif WD.search(t):
             m["word"] = i
     return m if "word" in m and "arabic" in m else None
@@ -70,7 +79,7 @@ def parse(text):
                     words.append({
                         "word": get("word"), "arabic": get("arabic"),
                         "french": get("french"), "example": get("example"),
-                        "category": cat,
+                        "category": cat, "image": img_name(get("image")),
                     })
             else:
                 add_note("  ←→  ".join(cells))

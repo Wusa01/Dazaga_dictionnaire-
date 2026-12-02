@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block content %}
-<form method="post" class="form">
+<form method="post" class="form" enctype="multipart/form-data">
   <label>الكلمة (الدزقا)
     <input name="word" value="{{ w.word or '' }}" class="ltr" required></label>
   <label>العربية
@@ -14,6 +14,10 @@
   <datalist id="cl">
     {% for label, value, n in cats if value %}<option value="{{ value }}">{% endfor %}
   </datalist>
+  <label>صورة (اختياري)
+    {% if w.image %}<img class="pic" src="{{ img_src(w.image) }}" alt="">
+    <span><input type="checkbox" name="remove_image" value="1" style="display:inline;width:auto"> حذف الصورة الحالية</span>{% endif %}
+    <input type="file" name="image" accept="image/*"></label>
   <button class="main">حفظ</button>
   <a class="btn" href="{{ url_for('index') }}">إلغاء</a>
 </form>

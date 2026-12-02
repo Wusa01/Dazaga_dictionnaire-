@@ -21,6 +21,9 @@ def get_conn():
 def init_db():
     with get_conn() as c:
         c.executescript((BASE / "schema.sql").read_text(encoding="utf-8"))
+        cols = [r["name"] for r in c.execute("PRAGMA table_info(words)")]
+        if "image" not in cols:
+            c.execute("ALTER TABLE words ADD COLUMN image TEXT NOT NULL DEFAULT ''")
 
 
 def backup():
@@ -48,11 +51,11 @@ def import_parsed(parsed):
                        None)
             if row is None:
                 c.execute(
-                    "INSERT INTO words(word,arabic,french,example,category) VALUES(?,?,?,?,?)",
-                    (w["word"], w["arabic"], w["french"], w["example"], w["category"]))
+                    "INSERT INTO words(word,arabic,french,example,category,image) VALUES(?,?,?,?,?,?)",
+                    (w["word"], w["arabic"], w["french"], w["example"], w["category"], w.get("image", "")))
                 added += 1
                 continue
-            fill = {k: w[k] for k in ("french", "example", "category")
+            fill = {k: w[k] for k in ("french", "example", "category", "image")
                     if not row[k] and w[k]}
             if fill:
                 sets = ", ".join(f"{k}=?" for k in fill)
@@ -105,13 +108,13 @@ def get_word(wid):
 
 
 def save_word(wid, d):
-    vals = (d["word"], d["arabic"], d["french"], d["example"], d["category"])
+    vals = (d["word"], d["arabic"], d["french"], d["example"], d["category"], d.get("image", ""))
     with get_conn() as c:
         if wid is None:
             return c.execute(
-                "INSERT INTO words(word,arabic,french,example,category) VALUES(?,?,?,?,?)",
+                "INSERT INTO words(word,arabic,french,example,category,image) VALUES(?,?,?,?,?,?)",
                 vals).lastrowid
-        c.execute("UPDATE words SET word=?,arabic=?,french=?,example=?,category=? WHERE id=?",
+        c.execute("UPDATE words SET word=?,arabic=?,french=?,example=?,category=?,image=? WHERE id=?",
                   (*vals, wid))
         return wid
 
@@ -172,8 +175,8 @@ def load_dictionary_if_empty():
         if c.execute("SELECT COUNT(*) FROM words").fetchone()[0]:
             return 0
         for w in parsed["words"]:
-            c.execute("INSERT INTO words(word,arabic,french,example,category) VALUES(?,?,?,?,?)",
-                      (w["word"], w["arabic"], w["french"], w["example"], w["category"]))
+            c.execute("INSERT INTO words(word,arabic,french,example,category,image) VALUES(?,?,?,?,?,?)",
+                      (w["word"], w["arabic"], w["french"], w["example"], w["category"], w.get("image", "")))
         for n in parsed["notes"]:
             c.execute("INSERT OR REPLACE INTO notes(title,text) VALUES(?,?)", (n["title"], n["text"]))
     return len(parsed["words"])
@@ -182,3 +185,25 @@ def load_dictionary_if_empty():
 if __name__ == "__main__":
     init_db()
     print("تم إنشاء القاعدة:", DB_PATH)
+
+
+def export_markdown():
+    cell = lambda s: (s or "").replace("|", "/").replace("\n", " ")
+    with get_conn() as c:
+        words = c.execute("SELECT * FROM words ORDER BY id").fetchall()
+    has_img = any(w["image"] for w in words)
+    head = "| الدزقا | العربية | Français | مثال |" + (" صورة |" if has_img else "")
+    sep = "|---|---|---|---|" + ("---|" if has_img else "")
+    out = ["# قاموس لغة الدزقا", ""]
+    for i, cat in enumerate(dict.fromkeys(w["category"] for w in words), 1):
+        out += [f"## {i}. {cat or 'بدون تصنيف'}", head, sep]
+        for w in words:
+            if w["category"] == cat:
+                row = f"| {cell(w['word'])} | {cell(w['arabic'])} | {cell(w['french'])} | {cell(w['example'])} |"
+                if has_img:
+                    row += f" {cell(w['image'])} |"
+                out.append(row)
+        out.append("")
+    for n in all_notes():
+        out += [f"## {n['title']}", n["text"], ""]
+    return "\n".join(out)
