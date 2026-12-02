@@ -59,6 +59,20 @@
 |---|---|---|---|
 | Eri | الأصغر | Le plus petit |  |
 
+## 7. بدون تصنيف
+| الذرقا | العربية | Français | مثال |
+|---|---|---|---|
+| tafu | الأرض | Terre |  |
+| sama | السماء | Ciel |  |
+| yisamaɲ | المطر | Pluie |  |
+| arai | الريح | Vent |  |
+| eiy | الجبل | Montagne |  |
+| fori | النهر | Rivière |  |
+| eke | الشجرة | Arbre |  |
+| foforta | الورقة (ورقة الشجر) | Feuille |  |
+| eiy | الحجر | Pierre |  |
+| gigir | الرمل | Sable |  |
+
 ## الحروف الخاصة – Lettres spéciales
 ɲ  ←→  NGA  ←→  الرمز المعتمد للصوت الأول
 ǧ  ←→  NYA  ←→  قريب من GN الفرنسية
